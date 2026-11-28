@@ -1,0 +1,716 @@
+
+======================================================================
+1. DATA COLLECTION
+======================================================================
+Shape: (50000, 16)
+Columns and types:
+Student_ID                      int64
+Major_Category                    str
+Year_of_Study                     str
+Pre_Semester_GPA              float64
+Weekly_GenAI_Hours            float64
+Primary_Use_Case                  str
+Prompt_Engineering_Skill          str
+Tool_Diversity                  int64
+Paid_Subscription                bool
+Traditional_Study_Hours       float64
+Perceived_AI_Dependency         int64
+Institutional_Policy              str
+Anxiety_Level_During_Exams      int64
+Post_Semester_GPA             float64
+Skill_Retention_Score         float64
+Burnout_Risk_Level                str
+
+First 5 rows:
+   Student_ID Major_Category Year_of_Study  Pre_Semester_GPA  Weekly_GenAI_Hours           Primary_Use_Case Prompt_Engineering_Skill  Tool_Diversity  Paid_Subscription  Traditional_Study_Hours  Perceived_AI_Dependency   Institutional_Policy  Anxiety_Level_During_Exams  Post_Semester_GPA  Skill_Retention_Score Burnout_Risk_Level
+0      100001     Humanities        Senior             2.418               23.31       Copywriting/Drafting                 Beginner               1               True                     8.13                        5  Allowed_With_Citation                           6              2.393                  86.44               High
+1      100002        Medical        Junior             3.821                1.12                   Ideation                 Advanced               5              False                    16.65                        3  Allowed_With_Citation                           9              3.696                  69.39                Low
+2      100003       Business      Freshman             3.398               21.26        Summarizing_Reading                 Beginner               2              False                    10.35                        5             Strict_Ban                           9              3.499                  73.93             Medium
+3      100004       Business        Senior             3.789                1.82       Copywriting/Drafting             Intermediate               4              False                    15.23                        2  Allowed_With_Citation                           2              4.000                  63.58             Medium
+4      100005           STEM     Sophomore             3.635                9.29  Debugging/Troubleshooting                 Advanced               4              False                    12.55                        4  Allowed_With_Citation                           4              3.798                 100.00             Medium
+
+======================================================================
+2. DATA CLEANING
+======================================================================
+Missing values per column:
+Major_Category                0
+Year_of_Study                 0
+Pre_Semester_GPA              0
+Weekly_GenAI_Hours            0
+Primary_Use_Case              0
+Prompt_Engineering_Skill      0
+Tool_Diversity                0
+Paid_Subscription             0
+Traditional_Study_Hours       0
+Perceived_AI_Dependency       0
+Institutional_Policy          0
+Anxiety_Level_During_Exams    0
+Post_Semester_GPA             0
+Skill_Retention_Score         0
+Burnout_Risk_Level            0
+Duplicate rows: 0
+
+IQR outliers per numeric predictor:
+  Pre_Semester_GPA: 328
+  Weekly_GenAI_Hours: 2583
+  Tool_Diversity: 0
+  Traditional_Study_Hours: 161
+  Perceived_AI_Dependency: 190
+  Anxiety_Level_During_Exams: 0
+Rows flagged as outliers (any column): 3057
+Shape after cleaning: (46943, 15)
+
+======================================================================
+3. CATEGORICAL VARIABLES
+======================================================================
+  Major_Category: nominal  -> values ['Arts', 'Business', 'Humanities', 'Medical', 'STEM']
+  Year_of_Study: ordinal  -> values ['Freshman', 'Graduate', 'Junior', 'Senior', 'Sophomore']
+  Primary_Use_Case: nominal  -> values ['Copywriting/Drafting', 'Debugging/Troubleshooting', 'Direct_Answer_Generation', 'Ideation', 'Summarizing_Reading']
+  Prompt_Engineering_Skill: ordinal  -> values ['Advanced', 'Beginner', 'Intermediate']
+  Paid_Subscription: binary  -> values ['False', 'True']
+  Institutional_Policy: nominal  -> values ['Actively_Encouraged', 'Allowed_With_Citation', 'Strict_Ban']
+  Burnout_Risk_Level: ordinal  -> values ['High', 'Low', 'Medium']
+Binary -> 0/1, ordinal -> ordered integers (label encoding), nominal -> one-hot (drop_first).
+Encoded shape: (46943, 22)
+
+======================================================================
+4. SPLITTING THE DATASET
+======================================================================
+Independent variables (X): ['Year_of_Study', 'Pre_Semester_GPA', 'Weekly_GenAI_Hours', 'Prompt_Engineering_Skill', 'Tool_Diversity', 'Paid_Subscription', 'Traditional_Study_Hours', 'Perceived_AI_Dependency', 'Anxiety_Level_During_Exams', 'Major_Category_Business', 'Major_Category_Humanities', 'Major_Category_Medical', 'Major_Category_STEM', 'Primary_Use_Case_Debugging/Troubleshooting', 'Primary_Use_Case_Direct_Answer_Generation', 'Primary_Use_Case_Ideation', 'Primary_Use_Case_Summarizing_Reading', 'Institutional_Policy_Allowed_With_Citation', 'Institutional_Policy_Strict_Ban']
+Dependent variable (y): Post_Semester_GPA
+Train: (37554, 19)  Test: (9389, 19)  (80/20)
+
+======================================================================
+5. FEATURE SCALING
+======================================================================
+StandardScaler (z = (x - mean) / sd), fitted on the training set only, used for Ridge, Lasso, Elastic Net, Logistic Regression, KNN, SVM and K-means.
+Plain Linear/Polynomial regression is fitted on unscaled data so the equation stays in real units.
+
+======================================================================
+6. REGRESSION MODELS
+======================================================================
+                        Model    MSE     R2
+  Gradient Boosting Regressor 0.0208 0.9096
+Polynomial Regression (deg 2) 0.0213 0.9072
+      Random Forest Regressor 0.0225 0.9021
+             Ridge Regression 0.0240 0.8956
+   Multiple Linear Regression 0.0240 0.8956
+       Elastic Net Regression 0.0242 0.8946
+             Lasso Regression 0.0247 0.8927
+
+Best-fit model (highest R2): Gradient Boosting Regressor
+
+======================================================================
+7. REGRESSION EQUATION
+======================================================================
+Note: Gradient Boosting Regressor is a tree ensemble with no single equation; equation below is from the best equation-based model: Polynomial Regression (deg 2)
+Post_Semester_GPA = -1.000357
+      (+0.107446 x Year_of_Study)
+      (+1.509973 x Pre_Semester_GPA)
+      (+0.014371 x Weekly_GenAI_Hours)
+      (-0.002660 x Prompt_Engineering_Skill)
+      (+0.003824 x Tool_Diversity)
+      (+0.010075 x Paid_Subscription)
+      (+0.029305 x Traditional_Study_Hours)
+      (-0.002009 x Perceived_AI_Dependency)
+      (-0.001565 x Anxiety_Level_During_Exams)
+      (-0.005448 x Major_Category_Business)
+      (+0.013273 x Major_Category_Humanities)
+      (+0.019297 x Major_Category_Medical)
+      (+0.004200 x Major_Category_STEM)
+      (+0.020232 x Primary_Use_Case_Debugging/Troubleshooting)
+      (-0.008269 x Primary_Use_Case_Direct_Answer_Generation)
+      (-0.004003 x Primary_Use_Case_Ideation)
+      (-0.018673 x Primary_Use_Case_Summarizing_Reading)
+      (-0.005402 x Institutional_Policy_Allowed_With_Citation)
+      (+0.001887 x Institutional_Policy_Strict_Ban)
+      (-0.007767 x Year_of_Study^2)
+      (-0.007617 x Year_of_Study Pre_Semester_GPA)
+      (-0.000062 x Year_of_Study Weekly_GenAI_Hours)
+      (-0.000930 x Year_of_Study Prompt_Engineering_Skill)
+      (-0.000010 x Year_of_Study Tool_Diversity)
+      (-0.000061 x Year_of_Study Paid_Subscription)
+      (-0.000252 x Year_of_Study Traditional_Study_Hours)
+      (+0.000451 x Year_of_Study Perceived_AI_Dependency)
+      (+0.000003 x Year_of_Study Anxiety_Level_During_Exams)
+      (-0.002492 x Year_of_Study Major_Category_Business)
+      (-0.003532 x Year_of_Study Major_Category_Humanities)
+      (-0.004249 x Year_of_Study Major_Category_Medical)
+      (-0.002539 x Year_of_Study Major_Category_STEM)
+      (-0.002578 x Year_of_Study Primary_Use_Case_Debugging/Troubleshooting)
+      (+0.001301 x Year_of_Study Primary_Use_Case_Direct_Answer_Generation)
+      (-0.002227 x Year_of_Study Primary_Use_Case_Ideation)
+      (-0.001156 x Year_of_Study Primary_Use_Case_Summarizing_Reading)
+      (+0.000018 x Year_of_Study Institutional_Policy_Allowed_With_Citation)
+      (-0.000590 x Year_of_Study Institutional_Policy_Strict_Ban)
+      (-0.076726 x Pre_Semester_GPA^2)
+      (-0.000785 x Pre_Semester_GPA Weekly_GenAI_Hours)
+      (-0.014022 x Pre_Semester_GPA Prompt_Engineering_Skill)
+      (+0.000877 x Pre_Semester_GPA Tool_Diversity)
+      (-0.004362 x Pre_Semester_GPA Paid_Subscription)
+      (-0.004275 x Pre_Semester_GPA Traditional_Study_Hours)
+      (+0.000449 x Pre_Semester_GPA Perceived_AI_Dependency)
+      (+0.000278 x Pre_Semester_GPA Anxiety_Level_During_Exams)
+      (+0.003030 x Pre_Semester_GPA Major_Category_Business)
+      (+0.002325 x Pre_Semester_GPA Major_Category_Humanities)
+      (-0.003201 x Pre_Semester_GPA Major_Category_Medical)
+      (+0.001137 x Pre_Semester_GPA Major_Category_STEM)
+      (-0.018023 x Pre_Semester_GPA Primary_Use_Case_Debugging/Troubleshooting)
+      (+0.010200 x Pre_Semester_GPA Primary_Use_Case_Direct_Answer_Generation)
+      (+0.002679 x Pre_Semester_GPA Primary_Use_Case_Ideation)
+      (+0.004074 x Pre_Semester_GPA Primary_Use_Case_Summarizing_Reading)
+      (+0.000321 x Pre_Semester_GPA Institutional_Policy_Allowed_With_Citation)
+      (+0.005573 x Pre_Semester_GPA Institutional_Policy_Strict_Ban)
+      (-0.000412 x Weekly_GenAI_Hours^2)
+      (+0.000135 x Weekly_GenAI_Hours Prompt_Engineering_Skill)
+      (-0.000248 x Weekly_GenAI_Hours Tool_Diversity)
+      (-0.000038 x Weekly_GenAI_Hours Paid_Subscription)
+      (+0.000010 x Weekly_GenAI_Hours Traditional_Study_Hours)
+      (+0.000089 x Weekly_GenAI_Hours Perceived_AI_Dependency)
+      (+0.000026 x Weekly_GenAI_Hours Anxiety_Level_During_Exams)
+      (+0.000002 x Weekly_GenAI_Hours Major_Category_Business)
+      (+0.000807 x Weekly_GenAI_Hours Major_Category_Humanities)
+      (+0.000322 x Weekly_GenAI_Hours Major_Category_Medical)
+      (+0.000353 x Weekly_GenAI_Hours Major_Category_STEM)
+      (+0.000162 x Weekly_GenAI_Hours Primary_Use_Case_Debugging/Troubleshooting)
+      (-0.012130 x Weekly_GenAI_Hours Primary_Use_Case_Direct_Answer_Generation)
+      (+0.001032 x Weekly_GenAI_Hours Primary_Use_Case_Ideation)
+      (+0.000650 x Weekly_GenAI_Hours Primary_Use_Case_Summarizing_Reading)
+      (+0.000257 x Weekly_GenAI_Hours Institutional_Policy_Allowed_With_Citation)
+      (-0.004189 x Weekly_GenAI_Hours Institutional_Policy_Strict_Ban)
+      (+0.026901 x Prompt_Engineering_Skill^2)
+      (+0.000450 x Prompt_Engineering_Skill Tool_Diversity)
+      (+0.018921 x Prompt_Engineering_Skill Paid_Subscription)
+      (-0.000552 x Prompt_Engineering_Skill Traditional_Study_Hours)
+      (-0.001477 x Prompt_Engineering_Skill Perceived_AI_Dependency)
+      (+0.000630 x Prompt_Engineering_Skill Anxiety_Level_During_Exams)
+      (+0.000521 x Prompt_Engineering_Skill Major_Category_Business)
+      (+0.002732 x Prompt_Engineering_Skill Major_Category_Humanities)
+      (+0.002948 x Prompt_Engineering_Skill Major_Category_Medical)
+      (+0.000511 x Prompt_Engineering_Skill Major_Category_STEM)
+      (+0.080125 x Prompt_Engineering_Skill Primary_Use_Case_Debugging/Troubleshooting)
+      (+0.002743 x Prompt_Engineering_Skill Primary_Use_Case_Direct_Answer_Generation)
+      (+0.007425 x Prompt_Engineering_Skill Primary_Use_Case_Ideation)
+      (+0.003598 x Prompt_Engineering_Skill Primary_Use_Case_Summarizing_Reading)
+      (-0.001462 x Prompt_Engineering_Skill Institutional_Policy_Allowed_With_Citation)
+      (+0.001649 x Prompt_Engineering_Skill Institutional_Policy_Strict_Ban)
+      (-0.000986 x Tool_Diversity^2)
+      (+0.001515 x Tool_Diversity Paid_Subscription)
+      (-0.000063 x Tool_Diversity Traditional_Study_Hours)
+      (+0.001200 x Tool_Diversity Perceived_AI_Dependency)
+      (-0.000165 x Tool_Diversity Anxiety_Level_During_Exams)
+      (+0.002861 x Tool_Diversity Major_Category_Business)
+      (-0.004840 x Tool_Diversity Major_Category_Humanities)
+      (-0.004480 x Tool_Diversity Major_Category_Medical)
+      (-0.000433 x Tool_Diversity Major_Category_STEM)
+      (-0.002327 x Tool_Diversity Primary_Use_Case_Debugging/Troubleshooting)
+      (-0.002782 x Tool_Diversity Primary_Use_Case_Direct_Answer_Generation)
+      (-0.002681 x Tool_Diversity Primary_Use_Case_Ideation)
+      (-0.001910 x Tool_Diversity Primary_Use_Case_Summarizing_Reading)
+      (+0.000615 x Tool_Diversity Institutional_Policy_Allowed_With_Citation)
+      (-0.000069 x Tool_Diversity Institutional_Policy_Strict_Ban)
+      (+0.010075 x Paid_Subscription^2)
+      (+0.000069 x Paid_Subscription Traditional_Study_Hours)
+      (-0.001100 x Paid_Subscription Perceived_AI_Dependency)
+      (-0.000144 x Paid_Subscription Anxiety_Level_During_Exams)
+      (-0.005976 x Paid_Subscription Major_Category_Business)
+      (-0.009803 x Paid_Subscription Major_Category_Humanities)
+      (-0.009735 x Paid_Subscription Major_Category_Medical)
+      (-0.010343 x Paid_Subscription Major_Category_STEM)
+      (-0.004339 x Paid_Subscription Primary_Use_Case_Debugging/Troubleshooting)
+      (-0.006937 x Paid_Subscription Primary_Use_Case_Direct_Answer_Generation)
+      (-0.000749 x Paid_Subscription Primary_Use_Case_Ideation)
+      (+0.002152 x Paid_Subscription Primary_Use_Case_Summarizing_Reading)
+      (-0.002955 x Paid_Subscription Institutional_Policy_Allowed_With_Citation)
+      (-0.013861 x Paid_Subscription Institutional_Policy_Strict_Ban)
+      (-0.000067 x Traditional_Study_Hours^2)
+      (-0.000037 x Traditional_Study_Hours Perceived_AI_Dependency)
+      (+0.000001 x Traditional_Study_Hours Anxiety_Level_During_Exams)
+      (+0.000763 x Traditional_Study_Hours Major_Category_Business)
+      (-0.000149 x Traditional_Study_Hours Major_Category_Humanities)
+      (+0.000986 x Traditional_Study_Hours Major_Category_Medical)
+      (+0.000892 x Traditional_Study_Hours Major_Category_STEM)
+      (-0.000085 x Traditional_Study_Hours Primary_Use_Case_Debugging/Troubleshooting)
+      (+0.001219 x Traditional_Study_Hours Primary_Use_Case_Direct_Answer_Generation)
+      (-0.000016 x Traditional_Study_Hours Primary_Use_Case_Ideation)
+      (+0.000522 x Traditional_Study_Hours Primary_Use_Case_Summarizing_Reading)
+      (+0.000109 x Traditional_Study_Hours Institutional_Policy_Allowed_With_Citation)
+      (+0.000647 x Traditional_Study_Hours Institutional_Policy_Strict_Ban)
+      (-0.000409 x Perceived_AI_Dependency^2)
+      (-0.000074 x Perceived_AI_Dependency Anxiety_Level_During_Exams)
+      (-0.000753 x Perceived_AI_Dependency Major_Category_Business)
+      (-0.002045 x Perceived_AI_Dependency Major_Category_Humanities)
+      (+0.000278 x Perceived_AI_Dependency Major_Category_Medical)
+      (-0.000407 x Perceived_AI_Dependency Major_Category_STEM)
+      (-0.002336 x Perceived_AI_Dependency Primary_Use_Case_Debugging/Troubleshooting)
+      (+0.000067 x Perceived_AI_Dependency Primary_Use_Case_Direct_Answer_Generation)
+      (-0.000045 x Perceived_AI_Dependency Primary_Use_Case_Ideation)
+      (-0.001150 x Perceived_AI_Dependency Primary_Use_Case_Summarizing_Reading)
+      (+0.000644 x Perceived_AI_Dependency Institutional_Policy_Allowed_With_Citation)
+      (+0.003526 x Perceived_AI_Dependency Institutional_Policy_Strict_Ban)
+      (-0.000198 x Anxiety_Level_During_Exams^2)
+      (+0.001097 x Anxiety_Level_During_Exams Major_Category_Business)
+      (+0.000175 x Anxiety_Level_During_Exams Major_Category_Humanities)
+      (-0.000359 x Anxiety_Level_During_Exams Major_Category_Medical)
+      (-0.000268 x Anxiety_Level_During_Exams Major_Category_STEM)
+      (+0.001856 x Anxiety_Level_During_Exams Primary_Use_Case_Debugging/Troubleshooting)
+      (+0.001427 x Anxiety_Level_During_Exams Primary_Use_Case_Direct_Answer_Generation)
+      (-0.000087 x Anxiety_Level_During_Exams Primary_Use_Case_Ideation)
+      (+0.002969 x Anxiety_Level_During_Exams Primary_Use_Case_Summarizing_Reading)
+      (+0.001565 x Anxiety_Level_During_Exams Institutional_Policy_Allowed_With_Citation)
+      (-0.001348 x Anxiety_Level_During_Exams Institutional_Policy_Strict_Ban)
+      (-0.005448 x Major_Category_Business^2)
+      (-0.003149 x Major_Category_Business Primary_Use_Case_Debugging/Troubleshooting)
+      (+0.007615 x Major_Category_Business Primary_Use_Case_Direct_Answer_Generation)
+      (-0.005495 x Major_Category_Business Primary_Use_Case_Ideation)
+      (+0.004789 x Major_Category_Business Primary_Use_Case_Summarizing_Reading)
+      (-0.008820 x Major_Category_Business Institutional_Policy_Allowed_With_Citation)
+      (-0.023913 x Major_Category_Business Institutional_Policy_Strict_Ban)
+      (+0.013273 x Major_Category_Humanities^2)
+      (-0.014376 x Major_Category_Humanities Primary_Use_Case_Debugging/Troubleshooting)
+      (+0.008792 x Major_Category_Humanities Primary_Use_Case_Direct_Answer_Generation)
+      (-0.004912 x Major_Category_Humanities Primary_Use_Case_Ideation)
+      (-0.009918 x Major_Category_Humanities Primary_Use_Case_Summarizing_Reading)
+      (-0.001238 x Major_Category_Humanities Institutional_Policy_Allowed_With_Citation)
+      (-0.020061 x Major_Category_Humanities Institutional_Policy_Strict_Ban)
+      (+0.019297 x Major_Category_Medical^2)
+      (-0.006242 x Major_Category_Medical Primary_Use_Case_Debugging/Troubleshooting)
+      (-0.003696 x Major_Category_Medical Primary_Use_Case_Direct_Answer_Generation)
+      (-0.007147 x Major_Category_Medical Primary_Use_Case_Ideation)
+      (-0.003324 x Major_Category_Medical Primary_Use_Case_Summarizing_Reading)
+      (-0.003992 x Major_Category_Medical Institutional_Policy_Allowed_With_Citation)
+      (-0.019773 x Major_Category_Medical Institutional_Policy_Strict_Ban)
+      (+0.004200 x Major_Category_STEM^2)
+      (-0.005325 x Major_Category_STEM Primary_Use_Case_Debugging/Troubleshooting)
+      (-0.002487 x Major_Category_STEM Primary_Use_Case_Direct_Answer_Generation)
+      (-0.014187 x Major_Category_STEM Primary_Use_Case_Ideation)
+      (-0.003650 x Major_Category_STEM Primary_Use_Case_Summarizing_Reading)
+      (-0.007735 x Major_Category_STEM Institutional_Policy_Allowed_With_Citation)
+      (-0.013166 x Major_Category_STEM Institutional_Policy_Strict_Ban)
+      (+0.020232 x Primary_Use_Case_Debugging/Troubleshooting^2)
+      (+0.011102 x Primary_Use_Case_Debugging/Troubleshooting Institutional_Policy_Allowed_With_Citation)
+      (+0.002299 x Primary_Use_Case_Debugging/Troubleshooting Institutional_Policy_Strict_Ban)
+      (-0.008269 x Primary_Use_Case_Direct_Answer_Generation^2)
+      (+0.015945 x Primary_Use_Case_Direct_Answer_Generation Institutional_Policy_Allowed_With_Citation)
+      (+0.013981 x Primary_Use_Case_Direct_Answer_Generation Institutional_Policy_Strict_Ban)
+      (-0.004003 x Primary_Use_Case_Ideation^2)
+      (+0.013176 x Primary_Use_Case_Ideation Institutional_Policy_Allowed_With_Citation)
+      (+0.007481 x Primary_Use_Case_Ideation Institutional_Policy_Strict_Ban)
+      (-0.018673 x Primary_Use_Case_Summarizing_Reading^2)
+      (+0.011385 x Primary_Use_Case_Summarizing_Reading Institutional_Policy_Allowed_With_Citation)
+      (+0.008245 x Primary_Use_Case_Summarizing_Reading Institutional_Policy_Strict_Ban)
+      (-0.005402 x Institutional_Policy_Allowed_With_Citation^2)
+      (+0.001887 x Institutional_Policy_Strict_Ban^2)
+
+Coefficient table:
+                                                                              Feature  Coefficient
+                                                                        Year_of_Study     0.107446
+                                                                     Pre_Semester_GPA     1.509973
+                                                                   Weekly_GenAI_Hours     0.014371
+                                                             Prompt_Engineering_Skill    -0.002660
+                                                                       Tool_Diversity     0.003824
+                                                                    Paid_Subscription     0.010075
+                                                              Traditional_Study_Hours     0.029305
+                                                              Perceived_AI_Dependency    -0.002009
+                                                           Anxiety_Level_During_Exams    -0.001565
+                                                              Major_Category_Business    -0.005448
+                                                            Major_Category_Humanities     0.013273
+                                                               Major_Category_Medical     0.019297
+                                                                  Major_Category_STEM     0.004200
+                                           Primary_Use_Case_Debugging/Troubleshooting     0.020232
+                                            Primary_Use_Case_Direct_Answer_Generation    -0.008269
+                                                            Primary_Use_Case_Ideation    -0.004003
+                                                 Primary_Use_Case_Summarizing_Reading    -0.018673
+                                           Institutional_Policy_Allowed_With_Citation    -0.005402
+                                                      Institutional_Policy_Strict_Ban     0.001887
+                                                                      Year_of_Study^2    -0.007767
+                                                       Year_of_Study Pre_Semester_GPA    -0.007617
+                                                     Year_of_Study Weekly_GenAI_Hours    -0.000062
+                                               Year_of_Study Prompt_Engineering_Skill    -0.000930
+                                                         Year_of_Study Tool_Diversity    -0.000010
+                                                      Year_of_Study Paid_Subscription    -0.000061
+                                                Year_of_Study Traditional_Study_Hours    -0.000252
+                                                Year_of_Study Perceived_AI_Dependency     0.000451
+                                             Year_of_Study Anxiety_Level_During_Exams     0.000003
+                                                Year_of_Study Major_Category_Business    -0.002492
+                                              Year_of_Study Major_Category_Humanities    -0.003532
+                                                 Year_of_Study Major_Category_Medical    -0.004249
+                                                    Year_of_Study Major_Category_STEM    -0.002539
+                             Year_of_Study Primary_Use_Case_Debugging/Troubleshooting    -0.002578
+                              Year_of_Study Primary_Use_Case_Direct_Answer_Generation     0.001301
+                                              Year_of_Study Primary_Use_Case_Ideation    -0.002227
+                                   Year_of_Study Primary_Use_Case_Summarizing_Reading    -0.001156
+                             Year_of_Study Institutional_Policy_Allowed_With_Citation     0.000018
+                                        Year_of_Study Institutional_Policy_Strict_Ban    -0.000590
+                                                                   Pre_Semester_GPA^2    -0.076726
+                                                  Pre_Semester_GPA Weekly_GenAI_Hours    -0.000785
+                                            Pre_Semester_GPA Prompt_Engineering_Skill    -0.014022
+                                                      Pre_Semester_GPA Tool_Diversity     0.000877
+                                                   Pre_Semester_GPA Paid_Subscription    -0.004362
+                                             Pre_Semester_GPA Traditional_Study_Hours    -0.004275
+                                             Pre_Semester_GPA Perceived_AI_Dependency     0.000449
+                                          Pre_Semester_GPA Anxiety_Level_During_Exams     0.000278
+                                             Pre_Semester_GPA Major_Category_Business     0.003030
+                                           Pre_Semester_GPA Major_Category_Humanities     0.002325
+                                              Pre_Semester_GPA Major_Category_Medical    -0.003201
+                                                 Pre_Semester_GPA Major_Category_STEM     0.001137
+                          Pre_Semester_GPA Primary_Use_Case_Debugging/Troubleshooting    -0.018023
+                           Pre_Semester_GPA Primary_Use_Case_Direct_Answer_Generation     0.010200
+                                           Pre_Semester_GPA Primary_Use_Case_Ideation     0.002679
+                                Pre_Semester_GPA Primary_Use_Case_Summarizing_Reading     0.004074
+                          Pre_Semester_GPA Institutional_Policy_Allowed_With_Citation     0.000321
+                                     Pre_Semester_GPA Institutional_Policy_Strict_Ban     0.005573
+                                                                 Weekly_GenAI_Hours^2    -0.000412
+                                          Weekly_GenAI_Hours Prompt_Engineering_Skill     0.000135
+                                                    Weekly_GenAI_Hours Tool_Diversity    -0.000248
+                                                 Weekly_GenAI_Hours Paid_Subscription    -0.000038
+                                           Weekly_GenAI_Hours Traditional_Study_Hours     0.000010
+                                           Weekly_GenAI_Hours Perceived_AI_Dependency     0.000089
+                                        Weekly_GenAI_Hours Anxiety_Level_During_Exams     0.000026
+                                           Weekly_GenAI_Hours Major_Category_Business     0.000002
+                                         Weekly_GenAI_Hours Major_Category_Humanities     0.000807
+                                            Weekly_GenAI_Hours Major_Category_Medical     0.000322
+                                               Weekly_GenAI_Hours Major_Category_STEM     0.000353
+                        Weekly_GenAI_Hours Primary_Use_Case_Debugging/Troubleshooting     0.000162
+                         Weekly_GenAI_Hours Primary_Use_Case_Direct_Answer_Generation    -0.012130
+                                         Weekly_GenAI_Hours Primary_Use_Case_Ideation     0.001032
+                              Weekly_GenAI_Hours Primary_Use_Case_Summarizing_Reading     0.000650
+                        Weekly_GenAI_Hours Institutional_Policy_Allowed_With_Citation     0.000257
+                                   Weekly_GenAI_Hours Institutional_Policy_Strict_Ban    -0.004189
+                                                           Prompt_Engineering_Skill^2     0.026901
+                                              Prompt_Engineering_Skill Tool_Diversity     0.000450
+                                           Prompt_Engineering_Skill Paid_Subscription     0.018921
+                                     Prompt_Engineering_Skill Traditional_Study_Hours    -0.000552
+                                     Prompt_Engineering_Skill Perceived_AI_Dependency    -0.001477
+                                  Prompt_Engineering_Skill Anxiety_Level_During_Exams     0.000630
+                                     Prompt_Engineering_Skill Major_Category_Business     0.000521
+                                   Prompt_Engineering_Skill Major_Category_Humanities     0.002732
+                                      Prompt_Engineering_Skill Major_Category_Medical     0.002948
+                                         Prompt_Engineering_Skill Major_Category_STEM     0.000511
+                  Prompt_Engineering_Skill Primary_Use_Case_Debugging/Troubleshooting     0.080125
+                   Prompt_Engineering_Skill Primary_Use_Case_Direct_Answer_Generation     0.002743
+                                   Prompt_Engineering_Skill Primary_Use_Case_Ideation     0.007425
+                        Prompt_Engineering_Skill Primary_Use_Case_Summarizing_Reading     0.003598
+                  Prompt_Engineering_Skill Institutional_Policy_Allowed_With_Citation    -0.001462
+                             Prompt_Engineering_Skill Institutional_Policy_Strict_Ban     0.001649
+                                                                     Tool_Diversity^2    -0.000986
+                                                     Tool_Diversity Paid_Subscription     0.001515
+                                               Tool_Diversity Traditional_Study_Hours    -0.000063
+                                               Tool_Diversity Perceived_AI_Dependency     0.001200
+                                            Tool_Diversity Anxiety_Level_During_Exams    -0.000165
+                                               Tool_Diversity Major_Category_Business     0.002861
+                                             Tool_Diversity Major_Category_Humanities    -0.004840
+                                                Tool_Diversity Major_Category_Medical    -0.004480
+                                                   Tool_Diversity Major_Category_STEM    -0.000433
+                            Tool_Diversity Primary_Use_Case_Debugging/Troubleshooting    -0.002327
+                             Tool_Diversity Primary_Use_Case_Direct_Answer_Generation    -0.002782
+                                             Tool_Diversity Primary_Use_Case_Ideation    -0.002681
+                                  Tool_Diversity Primary_Use_Case_Summarizing_Reading    -0.001910
+                            Tool_Diversity Institutional_Policy_Allowed_With_Citation     0.000615
+                                       Tool_Diversity Institutional_Policy_Strict_Ban    -0.000069
+                                                                  Paid_Subscription^2     0.010075
+                                            Paid_Subscription Traditional_Study_Hours     0.000069
+                                            Paid_Subscription Perceived_AI_Dependency    -0.001100
+                                         Paid_Subscription Anxiety_Level_During_Exams    -0.000144
+                                            Paid_Subscription Major_Category_Business    -0.005976
+                                          Paid_Subscription Major_Category_Humanities    -0.009803
+                                             Paid_Subscription Major_Category_Medical    -0.009735
+                                                Paid_Subscription Major_Category_STEM    -0.010343
+                         Paid_Subscription Primary_Use_Case_Debugging/Troubleshooting    -0.004339
+                          Paid_Subscription Primary_Use_Case_Direct_Answer_Generation    -0.006937
+                                          Paid_Subscription Primary_Use_Case_Ideation    -0.000749
+                               Paid_Subscription Primary_Use_Case_Summarizing_Reading     0.002152
+                         Paid_Subscription Institutional_Policy_Allowed_With_Citation    -0.002955
+                                    Paid_Subscription Institutional_Policy_Strict_Ban    -0.013861
+                                                            Traditional_Study_Hours^2    -0.000067
+                                      Traditional_Study_Hours Perceived_AI_Dependency    -0.000037
+                                   Traditional_Study_Hours Anxiety_Level_During_Exams     0.000001
+                                      Traditional_Study_Hours Major_Category_Business     0.000763
+                                    Traditional_Study_Hours Major_Category_Humanities    -0.000149
+                                       Traditional_Study_Hours Major_Category_Medical     0.000986
+                                          Traditional_Study_Hours Major_Category_STEM     0.000892
+                   Traditional_Study_Hours Primary_Use_Case_Debugging/Troubleshooting    -0.000085
+                    Traditional_Study_Hours Primary_Use_Case_Direct_Answer_Generation     0.001219
+                                    Traditional_Study_Hours Primary_Use_Case_Ideation    -0.000016
+                         Traditional_Study_Hours Primary_Use_Case_Summarizing_Reading     0.000522
+                   Traditional_Study_Hours Institutional_Policy_Allowed_With_Citation     0.000109
+                              Traditional_Study_Hours Institutional_Policy_Strict_Ban     0.000647
+                                                            Perceived_AI_Dependency^2    -0.000409
+                                   Perceived_AI_Dependency Anxiety_Level_During_Exams    -0.000074
+                                      Perceived_AI_Dependency Major_Category_Business    -0.000753
+                                    Perceived_AI_Dependency Major_Category_Humanities    -0.002045
+                                       Perceived_AI_Dependency Major_Category_Medical     0.000278
+                                          Perceived_AI_Dependency Major_Category_STEM    -0.000407
+                   Perceived_AI_Dependency Primary_Use_Case_Debugging/Troubleshooting    -0.002336
+                    Perceived_AI_Dependency Primary_Use_Case_Direct_Answer_Generation     0.000067
+                                    Perceived_AI_Dependency Primary_Use_Case_Ideation    -0.000045
+                         Perceived_AI_Dependency Primary_Use_Case_Summarizing_Reading    -0.001150
+                   Perceived_AI_Dependency Institutional_Policy_Allowed_With_Citation     0.000644
+                              Perceived_AI_Dependency Institutional_Policy_Strict_Ban     0.003526
+                                                         Anxiety_Level_During_Exams^2    -0.000198
+                                   Anxiety_Level_During_Exams Major_Category_Business     0.001097
+                                 Anxiety_Level_During_Exams Major_Category_Humanities     0.000175
+                                    Anxiety_Level_During_Exams Major_Category_Medical    -0.000359
+                                       Anxiety_Level_During_Exams Major_Category_STEM    -0.000268
+                Anxiety_Level_During_Exams Primary_Use_Case_Debugging/Troubleshooting     0.001856
+                 Anxiety_Level_During_Exams Primary_Use_Case_Direct_Answer_Generation     0.001427
+                                 Anxiety_Level_During_Exams Primary_Use_Case_Ideation    -0.000087
+                      Anxiety_Level_During_Exams Primary_Use_Case_Summarizing_Reading     0.002969
+                Anxiety_Level_During_Exams Institutional_Policy_Allowed_With_Citation     0.001565
+                           Anxiety_Level_During_Exams Institutional_Policy_Strict_Ban    -0.001348
+                                                            Major_Category_Business^2    -0.005448
+                   Major_Category_Business Primary_Use_Case_Debugging/Troubleshooting    -0.003149
+                    Major_Category_Business Primary_Use_Case_Direct_Answer_Generation     0.007615
+                                    Major_Category_Business Primary_Use_Case_Ideation    -0.005495
+                         Major_Category_Business Primary_Use_Case_Summarizing_Reading     0.004789
+                   Major_Category_Business Institutional_Policy_Allowed_With_Citation    -0.008820
+                              Major_Category_Business Institutional_Policy_Strict_Ban    -0.023913
+                                                          Major_Category_Humanities^2     0.013273
+                 Major_Category_Humanities Primary_Use_Case_Debugging/Troubleshooting    -0.014376
+                  Major_Category_Humanities Primary_Use_Case_Direct_Answer_Generation     0.008792
+                                  Major_Category_Humanities Primary_Use_Case_Ideation    -0.004912
+                       Major_Category_Humanities Primary_Use_Case_Summarizing_Reading    -0.009918
+                 Major_Category_Humanities Institutional_Policy_Allowed_With_Citation    -0.001238
+                            Major_Category_Humanities Institutional_Policy_Strict_Ban    -0.020061
+                                                             Major_Category_Medical^2     0.019297
+                    Major_Category_Medical Primary_Use_Case_Debugging/Troubleshooting    -0.006242
+                     Major_Category_Medical Primary_Use_Case_Direct_Answer_Generation    -0.003696
+                                     Major_Category_Medical Primary_Use_Case_Ideation    -0.007147
+                          Major_Category_Medical Primary_Use_Case_Summarizing_Reading    -0.003324
+                    Major_Category_Medical Institutional_Policy_Allowed_With_Citation    -0.003992
+                               Major_Category_Medical Institutional_Policy_Strict_Ban    -0.019773
+                                                                Major_Category_STEM^2     0.004200
+                       Major_Category_STEM Primary_Use_Case_Debugging/Troubleshooting    -0.005325
+                        Major_Category_STEM Primary_Use_Case_Direct_Answer_Generation    -0.002487
+                                        Major_Category_STEM Primary_Use_Case_Ideation    -0.014187
+                             Major_Category_STEM Primary_Use_Case_Summarizing_Reading    -0.003650
+                       Major_Category_STEM Institutional_Policy_Allowed_With_Citation    -0.007735
+                                  Major_Category_STEM Institutional_Policy_Strict_Ban    -0.013166
+                                         Primary_Use_Case_Debugging/Troubleshooting^2     0.020232
+Primary_Use_Case_Debugging/Troubleshooting Institutional_Policy_Allowed_With_Citation     0.011102
+           Primary_Use_Case_Debugging/Troubleshooting Institutional_Policy_Strict_Ban     0.002299
+                                          Primary_Use_Case_Direct_Answer_Generation^2    -0.008269
+ Primary_Use_Case_Direct_Answer_Generation Institutional_Policy_Allowed_With_Citation     0.015945
+            Primary_Use_Case_Direct_Answer_Generation Institutional_Policy_Strict_Ban     0.013981
+                                                          Primary_Use_Case_Ideation^2    -0.004003
+                 Primary_Use_Case_Ideation Institutional_Policy_Allowed_With_Citation     0.013176
+                            Primary_Use_Case_Ideation Institutional_Policy_Strict_Ban     0.007481
+                                               Primary_Use_Case_Summarizing_Reading^2    -0.018673
+      Primary_Use_Case_Summarizing_Reading Institutional_Policy_Allowed_With_Citation     0.011385
+                 Primary_Use_Case_Summarizing_Reading Institutional_Policy_Strict_Ban     0.008245
+                                         Institutional_Policy_Allowed_With_Citation^2    -0.005402
+                                                    Institutional_Policy_Strict_Ban^2     0.001887
+Intercept: -1.000357
+
+======================================================================
+8. FIVE RANDOM RECORDS FOR HAND CALCULATION
+======================================================================
+Polynomial equation has 196 terms, so the hand calculation uses the Multiple Linear Regression equation (R2 = 0.8956):
+Post_Semester_GPA = 0.055741
+      (+0.031585 x Year_of_Study)
+      (+0.958272 x Pre_Semester_GPA)
+      (+0.001709 x Weekly_GenAI_Hours)
+      (+0.027221 x Prompt_Engineering_Skill)
+      (+0.000458 x Tool_Diversity)
+      (+0.008040 x Paid_Subscription)
+      (+0.013874 x Traditional_Study_Hours)
+      (-0.001228 x Perceived_AI_Dependency)
+      (-0.001889 x Anxiety_Level_During_Exams)
+      (+0.000585 x Major_Category_Business)
+      (-0.001032 x Major_Category_Humanities)
+      (+0.006787 x Major_Category_Medical)
+      (-0.000999 x Major_Category_STEM)
+      (+0.046030 x Primary_Use_Case_Debugging/Troubleshooting)
+      (-0.042656 x Primary_Use_Case_Direct_Answer_Generation)
+      (+0.000032 x Primary_Use_Case_Ideation)
+      (-0.005554 x Primary_Use_Case_Summarizing_Reading)
+      (+0.005138 x Institutional_Policy_Allowed_With_Citation)
+      (-0.013406 x Institutional_Policy_Strict_Ban)
+
+The 5 records (encoded values to substitute):
+                                            46865   1352   14020   29482   24170
+Year_of_Study                                4.00   5.000  3.000   4.000   4.000
+Pre_Semester_GPA                             3.61   3.158  3.549   3.362   3.093
+Weekly_GenAI_Hours                           4.15   2.730  3.120   1.470   1.640
+Prompt_Engineering_Skill                     0.00   0.000  1.000   1.000   1.000
+Tool_Diversity                               2.00   2.000  2.000   2.000   2.000
+Paid_Subscription                            0.00   0.000  0.000   0.000   1.000
+Traditional_Study_Hours                      7.77  11.720  8.410  13.380  11.280
+Perceived_AI_Dependency                      4.00   2.000  5.000   3.000   2.000
+Anxiety_Level_During_Exams                   2.00   1.000  5.000   4.000   4.000
+Major_Category_Business                      0.00   1.000  1.000   0.000   0.000
+Major_Category_Humanities                    0.00   0.000  0.000   1.000   1.000
+Major_Category_Medical                       0.00   0.000  0.000   0.000   0.000
+Major_Category_STEM                          0.00   0.000  0.000   0.000   0.000
+Primary_Use_Case_Debugging/Troubleshooting   0.00   0.000  0.000   0.000   0.000
+Primary_Use_Case_Direct_Answer_Generation    0.00   1.000  0.000   0.000   0.000
+Primary_Use_Case_Ideation                    0.00   0.000  0.000   0.000   0.000
+Primary_Use_Case_Summarizing_Reading         1.00   0.000  0.000   0.000   0.000
+Institutional_Policy_Allowed_With_Citation   1.00   1.000  0.000   0.000   1.000
+Institutional_Policy_Strict_Ban              0.00   0.000  1.000   0.000   0.000
+
+Observed vs predicted (use these to check your hand calculations):
+       Observed  Predicted
+46865     3.981      3.748
+1352      3.300      3.367
+14020     3.948      3.673
+29482     3.815      3.608
+24170     3.432      3.336
+
+======================================================================
+9. CLASSIFICATION TARGET
+======================================================================
+GPA_Category: High (GPA >= 3.5), Medium (3.0 <= GPA < 3.5), Low (GPA < 3.0)
+Counts in cleaned dataset:
+Post_Semester_GPA
+High      20899
+Medium    15233
+Low       10811
+
+======================================================================
+10. CLASSIFICATION MODELS
+======================================================================
+
+--- Logistic Regression ---
+              precision    recall  f1-score   support
+
+        High       0.88      0.89      0.88      4180
+         Low       0.87      0.85      0.86      2162
+      Medium       0.74      0.74      0.74      3047
+
+    accuracy                           0.83      9389
+   macro avg       0.83      0.83      0.83      9389
+weighted avg       0.83      0.83      0.83      9389
+
+
+--- K-Nearest Neighbors ---
+              precision    recall  f1-score   support
+
+        High       0.75      0.89      0.81      4180
+         Low       0.86      0.64      0.74      2162
+      Medium       0.58      0.53      0.55      3047
+
+    accuracy                           0.72      9389
+   macro avg       0.73      0.69      0.70      9389
+weighted avg       0.72      0.72      0.71      9389
+
+
+--- Support Vector Machine ---
+              precision    recall  f1-score   support
+
+        High       0.88      0.89      0.88      4180
+         Low       0.87      0.83      0.85      2162
+      Medium       0.73      0.74      0.74      3047
+
+    accuracy                           0.83      9389
+   macro avg       0.83      0.82      0.82      9389
+weighted avg       0.83      0.83      0.83      9389
+
+
+--- Decision Tree ---
+              precision    recall  f1-score   support
+
+        High       0.87      0.89      0.88      4180
+         Low       0.88      0.82      0.85      2162
+      Medium       0.73      0.74      0.73      3047
+
+    accuracy                           0.82      9389
+   macro avg       0.83      0.82      0.82      9389
+weighted avg       0.83      0.82      0.82      9389
+
+
+--- Random Forest ---
+              precision    recall  f1-score   support
+
+        High       0.88      0.89      0.88      4180
+         Low       0.89      0.83      0.86      2162
+      Medium       0.74      0.75      0.75      3047
+
+    accuracy                           0.83      9389
+   macro avg       0.83      0.83      0.83      9389
+weighted avg       0.83      0.83      0.83      9389
+
+
+--- Gradient Boosting ---
+              precision    recall  f1-score   support
+
+        High       0.88      0.90      0.89      4180
+         Low       0.87      0.86      0.86      2162
+      Medium       0.75      0.74      0.75      3047
+
+    accuracy                           0.84      9389
+   macro avg       0.83      0.83      0.83      9389
+weighted avg       0.84      0.84      0.84      9389
+
+
+--- Naive Bayes ---
+              precision    recall  f1-score   support
+
+        High       0.87      0.88      0.87      4180
+         Low       0.88      0.80      0.84      2162
+      Medium       0.71      0.73      0.72      3047
+
+    accuracy                           0.82      9389
+   macro avg       0.82      0.81      0.81      9389
+weighted avg       0.82      0.82      0.82      9389
+
+
+Comparison (weighted averages):
+                 Model  Accuracy  Precision  Recall  F1-score
+     Gradient Boosting    0.8375     0.8369  0.8375    0.8372
+         Random Forest    0.8335     0.8345  0.8335    0.8338
+   Logistic Regression    0.8324     0.8319  0.8324    0.8321
+Support Vector Machine    0.8279     0.8286  0.8279    0.8282
+         Decision Tree    0.8247     0.8255  0.8247    0.8248
+           Naive Bayes    0.8154     0.8175  0.8154    0.8159
+   K-Nearest Neighbors    0.7165     0.7189  0.7165    0.7110
+
+Best classifier (highest F1, then accuracy): Gradient Boosting
+Confusion matrix (rows = actual, cols = predicted): ['Low', 'Medium', 'High']
+         Low  Medium  High
+Low     1853     307     2
+Medium   285    2267   495
+High       0     437  3743
+
+======================================================================
+11. NUMBER OF ELEMENTS IN EACH CATEGORY (best classifier)
+======================================================================
+        Actual (test set)  Predicted by Gradient Boosting
+Low                  2162                            2138
+Medium               3047                            3011
+High                 4180                            4240
+
+======================================================================
+12. CLUSTER ANALYSIS (K-means)
+======================================================================
+Features: ['Weekly_GenAI_Hours', 'Traditional_Study_Hours', 'Perceived_AI_Dependency', 'Skill_Retention_Score', 'Post_Semester_GPA']
+ k  Inertia (WCSS)  Silhouette
+ 2     185020.4737      0.2201
+ 3     155349.7042      0.1868
+ 4     139831.1750      0.1699
+ 5     128727.1361      0.1616
+ 6     120140.3492      0.1570
+ 7     113471.5879      0.1559
+ 8     107928.5591      0.1557
+ 9     103242.3618      0.1474
+10      99020.2242      0.1461
+Optimal k (highest silhouette, check elbow plot agrees): 2
+
+======================================================================
+13. CLUSTER PROFILES (for strategy formulation)
+======================================================================
+         Weekly_GenAI_Hours  Traditional_Study_Hours  Perceived_AI_Dependency  Skill_Retention_Score  Post_Semester_GPA   Size
+Cluster                                                                                                                       
+0                     14.03                     9.98                     4.90                  75.90               3.36  14610
+1                      3.98                    11.88                     2.59                  76.53               3.37  32333
+
+Overall means:
+Weekly_GenAI_Hours         7.11
+Traditional_Study_Hours   11.29
+Perceived_AI_Dependency    3.31
+Skill_Retention_Score     76.34
+Post_Semester_GPA          3.36
+
+Relative profile (+ = above average by >0.25 SD, - = below):
+  Cluster 0 (n=14610): high Weekly_GenAI_Hours, low Traditional_Study_Hours, high Perceived_AI_Dependency
+  Cluster 1 (n=32333): low Weekly_GenAI_Hours, low Perceived_AI_Dependency
